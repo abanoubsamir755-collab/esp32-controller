@@ -1,0 +1,11 @@
+measurement,delay_ms,method
+1,217,touchdelay.html (age_ms + rtt/2)
+2,330,touchdelay.html (age_ms + rtt/2)
+3,522,touchdelay.html (age_ms + rtt/2)
+4,510,touchdelay.html (age_ms + rtt/2)
+5,425,touchdelay.html (age_ms + rtt/2)
+6,227,touchdelay.html (age_ms + rtt/2)
+7,326,touchdelay.html (age_ms + rtt/2)
+8,128,touchdelay.html (age_ms + rtt/2)
+9,118,touchdelay.html (age_ms + rtt/2)
+10,521,touchdelay.html (age_ms + rtt/2)

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touch delay</title>
+<style>
+body{font-family:system-ui,Arial;margin:16px;max-width:480px}
+.big{font-size:3rem;font-weight:800}
+td,th{padding:6px;border-bottom:1px solid #ccc;text-align:left}
+</style></head><body>
+<h2>Touch delay test</h2>
+<p>Touch the pin 10 times, about 2 seconds apart. Polls every 500 ms, like the dashboard.</p>
+<div>Touches: <span id="c" class="big">0</span></div>
+<table><tbody id="rows"></tbody></table>
+<h3 id="avg"></h3>
+<script>
+let last = null, delays = [];
+async function poll() {
+  try {
+    const t0 = performance.now();
+    const r = await fetch("/api/timing", {cache: "no-store"});
+    const d = await r.json();
+    const rtt = performance.now() - t0;
+    document.getElementById("c").textContent = d.touches;
+    if (last !== null && d.touches > last && d.age_ms !== null && delays.length < 10) {
+      const delay = d.age_ms + rtt / 2;
+      delays.push(delay);
+      document.getElementById("rows").insertAdjacentHTML("beforeend",
+        "<tr><td>" + delays.length + "</td><td>" + delay.toFixed(0) + " ms</td></tr>");
+      if (delays.length === 10) {
+        const avg = delays.reduce((a, b) => a + b) / 10;
+        document.getElementById("avg").textContent =
+          "Average: " + avg.toFixed(0) + " ms (min " + Math.min(...delays).toFixed(0) +
+          ", max " + Math.max(...delays).toFixed(0) + ")";
+      }
+    }
+    last = d.touches;
+  } catch (e) {}
+}
+setInterval(poll, 500); poll();
+</script></body></html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latency test</title>
+<style>
+body{font-family:system-ui,Arial;margin:16px;max-width:480px}
+button{font-size:1.1rem;padding:14px;width:100%;border-radius:10px;border:0;background:#1fa35c;color:#fff;font-weight:700}
+td,th{padding:6px;border-bottom:1px solid #ccc;text-align:left}
+</style></head><body>
+<h2>Latency test</h2>
+<p>10 requests to /api/status, 1 second apart.</p>
+<button id="go">Run 10 measurements</button>
+<table><tbody id="rows"></tbody></table>
+<h3 id="avg"></h3>
+<script>
+const rows = document.getElementById("rows");
+document.getElementById("go").onclick = async () => {
+  rows.textContent = ""; const times = [];
+  for (let i = 1; i <= 10; i++) {
+    const t0 = performance.now();
+    let txt;
+    try {
+      const r = await fetch("/api/status", {cache: "no-store"});
+      await r.json();
+      const ms = performance.now() - t0;
+      times.push(ms); txt = ms.toFixed(1) + " ms";
+    } catch (e) { txt = "FAILED"; }
+    rows.insertAdjacentHTML("beforeend", "<tr><td>" + i + "</td><td>" + txt + "</td></tr>");
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  if (times.length) {
+    const avg = times.reduce((a, b) => a + b) / times.length;
+    document.getElementById("avg").textContent =
+      "Average: " + avg.toFixed(1) + " ms (min " + Math.min(...times).toFixed(1) +
+      ", max " + Math.max(...times).toFixed(1) + ", ok " + times.length + "/10)";
+  }
+};
+</script></body></html>
